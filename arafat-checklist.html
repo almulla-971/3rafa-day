@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قائمة يوم عرفة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c96b;
+      --gold-dark: #8a6e2f;
+      --cream: #fdf8ee;
+      --dark: #1a1208;
+      --brown: #3d2b0e;
+      --green: #2d5a27;
+      --green-light: #4a8f42;
+      --shadow: rgba(60, 35, 10, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', 'Amiri', serif;
+      background-color: #f5edd8;
+      background-image:
+        radial-gradient(ellipse at 20% 10%, rgba(201,168,76,0.13) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 90%, rgba(45,90,39,0.10) 0%, transparent 60%);
+      min-height: 100vh;
+      padding: 30px 16px 60px;
+      color: var(--dark);
+    }
+    .page-header { text-align: center; margin-bottom: 32px; }
+    .page-header .subtitle {
+      font-family: 'Amiri', serif; font-size: 13px; letter-spacing: 3px;
+      color: var(--gold-dark); margin-bottom: 8px;
+    }
+    .page-header h1 {
+      font-family: 'Amiri', serif; font-size: clamp(28px, 6vw, 48px);
+      font-weight: 700; color: #ffffff; line-height: 1.3;
+    }
+    .page-header .ornament { color: var(--gold); font-size: 22px; margin: 8px 0; letter-spacing: 8px; }
+    .progress-bar-wrap {
+      max-width: 520px; margin: 0 auto 8px;
+      background: rgba(201,168,76,0.15); border-radius: 20px;
+      height: 10px; overflow: hidden; border: 1px solid rgba(201,168,76,0.3);
+    }
+    .progress-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+      border-radius: 20px; transition: width 0.5s ease;
+    }
+    .progress-label { text-align: center; font-size: 13px; color: var(--gold-dark); margin-bottom: 28px; font-weight: 600; }
+    .container { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .section {
+      background: var(--cream); border-radius: 18px;
+      box-shadow: 0 4px 24px var(--shadow), 0 1px 0 rgba(201,168,76,0.2);
+      overflow: hidden; border: 1px solid rgba(201,168,76,0.25);
+    }
+    .section-header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px 22px; border-bottom: 1px solid rgba(201,168,76,0.2);
+    }
+    .section-icon {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .section-title { flex: 1; font-family: 'Amiri', serif; font-size: 18px; font-weight: 700; color: var(--brown); }
+    .section-count { font-size: 12px; background: rgba(201,168,76,0.15); color: var(--gold-dark); border-radius: 12px; padding: 2px 10px; font-weight: 600; }
+    .section-body { padding: 14px 22px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .section.avoid .section-header { background: linear-gradient(135deg, #fff5f5 0%, #fff 100%); }
+    .section.avoid .section-title { color: #7a1e1e; }
+    .section.avoid .section-count { background: rgba(200,50,50,0.1); color: #9b2020; }
+
+    /* ── Regular checkbox items ── */
+    .check-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 10px 14px; border-radius: 10px;
+      background: white; border: 1.5px solid rgba(201,168,76,0.15);
+      transition: background .2s, border-color .2s, transform .15s;
+      cursor: pointer; user-select: none;
+    }
+    .check-item:hover { border-color: var(--gold); transform: translateX(-2px); }
+    .check-item input[type="checkbox"] { display: none; }
+    .custom-check {
+      width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--gold);
+      flex-shrink: 0; margin-top: 2px; display: flex; align-items: center;
+      justify-content: center; transition: background .2s, border-color .2s; background: white;
+    }
+    .custom-check svg { opacity: 0; transform: scale(0.5); transition: opacity .2s, transform .2s; }
+    .check-item.checked .custom-check { background: var(--green); border-color: var(--green); }
+    .check-item.checked .custom-check svg { opacity: 1; transform: scale(1); }
+    .check-item.checked .item-text { color: #999; text-decoration: line-through; text-decoration-color: #bbb; }
+    .check-item.checked { background: #f8fff7; border-color: rgba(45,90,39,0.2); }
+    .avoid .check-item { border-color: rgba(200,50,50,0.1); }
+    .avoid .check-item:hover { border-color: #e05050; transform: translateX(-2px); }
+    .avoid .custom-check { border-color: #e05050; }
+    .avoid .check-item.checked .custom-check { background: #c0392b; border-color: #c0392b; }
+    .avoid .check-item.checked { background: #fff8f8; border-color: rgba(200,50,50,0.2); }
+
+    /* ── Counter items ── */
+    .counter-item {
+      border-radius: 12px; background: white;
+      border: 1.5px solid rgba(201,168,76,0.2);
+      overflow: hidden; transition: border-color .2s;
+    }
+    .counter-item.done { background: #f8fff7; border-color: rgba(45,90,39,0.3); }
+    .counter-top {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px 8px;
+    }
+    .counter-done-icon {
+      width: 22px; height: 22px; border-radius: 6px;
+      border: 2px solid var(--gold); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: white; transition: background .3s, border-color .3s;
+    }
+    .counter-done-icon svg { opacity: 0; transform: scale(0.5); transition: opacity .2s, transform .2s; }
+    .counter-item.done .counter-done-icon { background: var(--green); border-color: var(--green); }
+    .counter-item.done .counter-done-icon svg { opacity: 1; transform: scale(1); }
+    .counter-text-wrap { flex: 1; }
+    .counter-text { font-size: 15px; line-height: 1.6; color: var(--dark); }
+    .counter-item.done .counter-text { color: #888; }
+    .counter-note { font-size: 12px; color: #8a7450; margin-top: 2px; font-style: italic; }
+    .counter-controls {
+      display: flex; align-items: center; gap: 0;
+      padding: 0 14px 10px;
+    }
+    .counter-mini-bar-wrap {
+      flex: 1; height: 6px; background: rgba(201,168,76,0.15);
+      border-radius: 6px; overflow: hidden; margin-left: 10px;
+    }
+    .counter-mini-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--green-light));
+      border-radius: 6px; transition: width 0.3s ease;
+    }
+    .counter-display {
+      font-size: 13px; font-weight: 700; color: var(--gold-dark);
+      min-width: 72px; text-align: center; background: rgba(201,168,76,0.1);
+      border-radius: 8px; padding: 4px 8px; transition: color .2s;
+      flex-shrink: 0;
+    }
+    .counter-item.done .counter-display { color: var(--green); background: rgba(45,90,39,0.1); }
+    .tap-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+      color: white; font-size: 22px; line-height: 1;
+      cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(138,110,47,0.35);
+      transition: transform .1s, box-shadow .1s;
+      user-select: none; -webkit-tap-highlight-color: transparent;
+      margin-right: 10px;
+    }
+    .tap-btn:active { transform: scale(0.88); box-shadow: 0 1px 5px rgba(138,110,47,0.2); }
+
+    .item-text { font-size: 15px; line-height: 1.65; color: var(--dark); font-weight: 400; }
+    .item-note { font-size: 12px; color: #8a7450; margin-top: 3px; font-style: italic; }
+    .divider-label {
+      font-size: 12px; font-weight: 700; color: var(--gold-dark);
+      text-align: center; letter-spacing: 1px; padding: 4px 0 6px; opacity: 0.85;
+    }
+
+    .s1 .section-icon { background: linear-gradient(135deg,#fff8e1,#ffe082); }
+    .s2 .section-icon { background: linear-gradient(135deg,#e8eaf6,#c5cae9); }
+    .s3 .section-icon { background: linear-gradient(135deg,#fff3e0,#ffcc80); }
+    .s4 .section-icon { background: linear-gradient(135deg,#e8f5e9,#a5d6a7); }
+    .s5 .section-icon { background: linear-gradient(135deg,#e3f2fd,#90caf9); }
+    .s6 .section-icon { background: linear-gradient(135deg,#fce4ec,#f48fb1); }
+
+    .reset-btn {
+      display: block; margin: 28px auto 0; padding: 11px 32px;
+      background: transparent; border: 2px solid var(--gold); border-radius: 30px;
+      color: var(--gold-dark); font-family: 'Cairo', serif; font-size: 15px;
+      font-weight: 600; cursor: pointer; letter-spacing: 1px; transition: all .2s;
+    }
+    .reset-btn:hover { background: var(--gold); color: white; }
+    footer { text-align: center; margin-top: 40px; font-size: 12px; color: var(--gold-dark); opacity: 0.7; font-family: 'Amiri', serif; }
+
+    @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.18)} 100%{transform:scale(1)} }
+    .pop { animation: pop 0.25s ease; }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="subtitle">✦ يوم الحج الأكبر ✦</div>
+  <h1>قائمة يوم عرفة</h1>
+  <div class="ornament">❧ ❧ ❧</div>
+</div>
+
+<div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+<div class="progress-label" id="progressLabel">0 / 0 مكتملة</div>
+
+<div class="container">
+
+  <!-- S1 -->
+  <div class="section s1">
+    <div class="section-header">
+      <div class="section-icon">🌙</div>
+      <div class="section-title">قبل يوم عرفة</div>
+      <span class="section-count">3 مهام</span>
+    </div>
+    <div class="section-body">
+      <div class="check-item" data-id="c0"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">تجهيز أدعيتك كلها</div></div></div>
+      <div class="check-item" data-id="c1"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">تجهيز جدول يوم عرفة</div></div></div>
+      <div class="check-item" data-id="c2"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">تجهيز صدقة يوم عرفة</div><div class="item-note">مال — طعام — ابتسامة</div></div></div>
+    </div>
+  </div>
+
+  <!-- S2 -->
+  <div class="section s2">
+    <div class="section-header">
+      <div class="section-icon">🌌</div>
+      <div class="section-title">قبل الفجر</div>
+      <span class="section-count">3 مهام</span>
+    </div>
+    <div class="section-body">
+      <div class="check-item" data-id="c3"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">صلاة قيام الليل</div></div></div>
+      <div class="check-item" data-id="c4"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">الاستغفار</div></div></div>
+      <div class="check-item" data-id="c5"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">تلاوة القرآن</div></div></div>
+    </div>
+  </div>
+
+  <!-- S3 -->
+  <div class="section s3">
+    <div class="section-header">
+      <div class="section-icon">🌅</div>
+      <div class="section-title">من الفجر إلى الشروق</div>
+      <span class="section-count">4 مهام</span>
+    </div>
+    <div class="section-body">
+      <div class="check-item" data-id="c6"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">صلاة الفجر في وقتها</div><div class="item-note">مع السنة</div></div></div>
+      <div class="check-item" data-id="c7"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">أذكار الصباح كاملة</div></div></div>
+      <div class="check-item" data-id="c8"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">تلاوة ما تيسر من القرآن</div></div></div>
+      <div class="check-item" data-id="c9"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">الدعاء</div></div></div>
+    </div>
+  </div>
+
+  <!-- S4 -->
+  <div class="section s4">
+    <div class="section-header">
+      <div class="section-icon">☀️</div>
+      <div class="section-title">من الشروق إلى الظهر</div>
+      <span class="section-count">7 مهام</span>
+    </div>
+    <div class="section-body">
+      <div class="check-item" data-id="c10"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">صلاة الضحى</div></div></div>
+      <div class="check-item" data-id="c11"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">التسبيح والتحميد والتهليل</div></div></div>
+
+      <div class="divider-label">— الأذكار والأدعية المستحبة —</div>
+
+      <!-- Counter: لا إله إلا الله 100 -->
+      <div class="counter-item" data-id="t0" data-target="100">
+        <div class="counter-top">
+          <div class="counter-done-icon"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="counter-text-wrap">
+            <div class="counter-text">لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير</div>
+            <div class="counter-note">الهدف: ١٠٠ مرة صباحاً / ١٠٠ مرة قبل المغرب</div>
+          </div>
+        </div>
+        <div class="counter-controls">
+          <button class="tap-btn" onclick="tapCounter('t0',event)">+</button>
+          <div class="counter-mini-bar-wrap"><div class="counter-mini-bar" id="bar-t0"></div></div>
+          <div class="counter-display" id="disp-t0">0 / 100</div>
+        </div>
+      </div>
+
+      <!-- Counter: الصلاة على النبي 1000 -->
+      <div class="counter-item" data-id="t1" data-target="1000">
+        <div class="counter-top">
+          <div class="counter-done-icon"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="counter-text-wrap">
+            <div class="counter-text">الصلاة على النبي ﷺ</div>
+            <div class="counter-note">الهدف: ١٠٠٠ مرة</div>
+          </div>
+        </div>
+        <div class="counter-controls">
+          <button class="tap-btn" onclick="tapCounter('t1',event)">+</button>
+          <div class="counter-mini-bar-wrap"><div class="counter-mini-bar" id="bar-t1"></div></div>
+          <div class="counter-display" id="disp-t1">0 / 1000</div>
+        </div>
+      </div>
+
+      <!-- Counter: الاستغفار 1000 -->
+      <div class="counter-item" data-id="t2" data-target="1000">
+        <div class="counter-top">
+          <div class="counter-done-icon"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="counter-text-wrap">
+            <div class="counter-text">الاستغفار</div>
+            <div class="counter-note">الهدف: ١٠٠٠ مرة</div>
+          </div>
+        </div>
+        <div class="counter-controls">
+          <button class="tap-btn" onclick="tapCounter('t2',event)">+</button>
+          <div class="counter-mini-bar-wrap"><div class="counter-mini-bar" id="bar-t2"></div></div>
+          <div class="counter-display" id="disp-t2">0 / 1000</div>
+        </div>
+      </div>
+
+      <div class="divider-label">— قبل الدعاء —</div>
+
+      <!-- Counter: سبحان الله 10 -->
+      <div class="counter-item" data-id="t3" data-target="10">
+        <div class="counter-top">
+          <div class="counter-done-icon"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="counter-text-wrap">
+            <div class="counter-text">سبحان الله</div>
+            <div class="counter-note">عشر مرات</div>
+          </div>
+        </div>
+        <div class="counter-controls">
+          <button class="tap-btn" onclick="tapCounter('t3',event)">+</button>
+          <div class="counter-mini-bar-wrap"><div class="counter-mini-bar" id="bar-t3"></div></div>
+          <div class="counter-display" id="disp-t3">0 / 10</div>
+        </div>
+      </div>
+
+      <!-- Counter: الحمد لله 10 -->
+      <div class="counter-item" data-id="t4" data-target="10">
+        <div class="counter-top">
+          <div class="counter-done-icon"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="counter-text-wrap">
+            <div class="counter-text">الحمد لله</div>
+            <div class="counter-note">عشر مرات</div>
+          </div>
+        </div>
+        <div class="counter-controls">
+          <button class="tap-btn" onclick="tapCounter('t4',event)">+</button>
+          <div class="counter-mini-bar-wrap"><div class="counter-mini-bar" id="bar-t4"></div></div>
+          <div class="counter-display" id="disp-t4">0 / 10</div>
+        </div>
+      </div>
+
+      <!-- Counter: الله أكبر 10 -->
+      <div class="counter-item" data-id="t5" data-target="10">
+        <div class="counter-top">
+          <div class="counter-done-icon"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="counter-text-wrap">
+            <div class="counter-text">الله أكبر</div>
+            <div class="counter-note">عشر مرات</div>
+          </div>
+        </div>
+        <div class="counter-controls">
+          <button class="tap-btn" onclick="tapCounter('t5',event)">+</button>
+          <div class="counter-mini-bar-wrap"><div class="counter-mini-bar" id="bar-t5"></div></div>
+          <div class="counter-display" id="disp-t5">0 / 10</div>
+        </div>
+      </div>
+
+      <div class="check-item" data-id="c12"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">اللهم إني أسألك بأني أشهد أنك أنت الله لا إله إلا أنت الأحد الصمد الذي لم يلد ولم يولد ولم يكن له كفواً أحد</div><div class="item-note">اسأل حاجتك</div></div></div>
+    </div>
+  </div>
+
+  <!-- S5 -->
+  <div class="section s5">
+    <div class="section-header">
+      <div class="section-icon">🕛</div>
+      <div class="section-title">من الظهر إلى العصر</div>
+      <span class="section-count">3 مهام</span>
+    </div>
+    <div class="section-body">
+      <div class="check-item" data-id="c13"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">صلاة الظهر</div></div></div>
+      <div class="check-item" data-id="c14"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">تلاوة القرآن</div></div></div>
+      <div class="check-item" data-id="c15"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">أخذ قسط من الراحة للتقوي على العبادة</div><div class="item-note">تجهيز نفسك لأفضل وقت</div></div></div>
+    </div>
+  </div>
+
+  <!-- S6 -->
+  <div class="section s6">
+    <div class="section-header">
+      <div class="section-icon">🌇</div>
+      <div class="section-title">من العصر إلى المغرب</div>
+      <span class="section-count">2 مهام — أفضل وقت للدعاء ⭐</span>
+    </div>
+    <div class="section-body">
+      <div class="check-item" data-id="c16"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">صلاة العصر</div></div></div>
+      <div class="check-item" data-id="c17"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">التفرغ للدعاء إلى المغرب</div></div></div>
+    </div>
+  </div>
+
+  <!-- Avoid -->
+  <div class="section avoid">
+    <div class="section-header">
+      <div class="section-icon">🚫</div>
+      <div class="section-title">أمور يجب تجنبها في هذا اليوم</div>
+      <span class="section-count">5 أمور</span>
+    </div>
+    <div class="section-body">
+      <div class="check-item" data-id="c18"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">الأفلام</div></div></div>
+      <div class="check-item" data-id="c19"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">المسلسلات</div></div></div>
+      <div class="check-item" data-id="c20"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">الأنمي</div></div></div>
+      <div class="check-item" data-id="c21"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">السب</div></div></div>
+      <div class="check-item" data-id="c22"><div class="custom-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="item-text">الفحش</div></div></div>
+    </div>
+  </div>
+
+</div>
+
+<button class="reset-btn" onclick="resetAll()">↺ إعادة تعيين القائمة</button>
+<footer><p>تقبّل الله منا ومنكم صالح الأعمال</p></footer>
+
+<script>
+  const STORAGE_KEY = 'arafat_v3';
+
+  // ── counters state ──
+  const counters = {};
+  document.querySelectorAll('.counter-item').forEach(el => {
+    const id = el.dataset.id;
+    const target = parseInt(el.dataset.target);
+    counters[id] = { count: 0, target, done: false };
+  });
+
+  function tapCounter(id, e) {
+    e.stopPropagation();
+    const c = counters[id];
+    c.count++;
+    if (c.count >= c.target && !c.done) {
+      c.done = true;
+    }
+    renderCounter(id);
+    updateProgress();
+    saveState();
+    // pop animation on display
+    const disp = document.getElementById('disp-' + id);
+    disp.classList.remove('pop');
+    void disp.offsetWidth;
+    disp.classList.add('pop');
+  }
+
+  function renderCounter(id) {
+    const c = counters[id];
+    const el = document.querySelector(`.counter-item[data-id="${id}"]`);
+    const disp = document.getElementById('disp-' + id);
+    const bar = document.getElementById('bar-' + id);
+    const pct = Math.min(100, Math.round((c.count / c.target) * 100));
+    disp.textContent = c.count + ' / ' + c.target;
+    bar.style.width = pct + '%';
+    if (c.done) el.classList.add('done');
+    else el.classList.remove('done');
+  }
+
+  // ── checkboxes ──
+  document.querySelectorAll('.check-item').forEach(item => {
+    item.addEventListener('click', function() {
+      this.classList.toggle('checked');
+      
+      updateProgress();
+      saveState();
+    });
+  });
+
+  // ── progress ──
+  function updateProgress() {
+    const checkTotal = document.querySelectorAll('.check-item').length;
+    const checkDone = document.querySelectorAll('.check-item.checked').length;
+    const counterTotal = Object.keys(counters).length;
+    const counterDone = Object.values(counters).filter(c => c.done).length;
+    const total = checkTotal + counterTotal;
+    const done = checkDone + counterDone;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = done + ' / ' + total + ' مكتملة';
+  }
+
+  // ── persist ──
+  function saveState() {
+    const checkState = {};
+    document.querySelectorAll('.check-item').forEach(item => {
+      checkState[item.dataset.id] = item.classList.contains('checked');
+    });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ checkState, counters })); } catch(e){}
+  }
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (saved.checkState) {
+        Object.entries(saved.checkState).forEach(([id, val]) => {
+          const el = document.querySelector(`.check-item[data-id="${id}"]`);
+          if (el && val) { el.classList.add('checked');  }
+        });
+      }
+      if (saved.counters) {
+        Object.entries(saved.counters).forEach(([id, val]) => {
+          if (counters[id]) { counters[id].count = val.count || 0; counters[id].done = val.done || false; renderCounter(id); }
+        });
+      }
+    } catch(e){}
+  }
+
+  function resetAll() {
+    
+    document.querySelectorAll('.check-item').forEach(item => {
+      item.classList.remove('checked'); 
+    });
+    Object.keys(counters).forEach(id => { counters[id].count = 0; counters[id].done = false; renderCounter(id); });
+    updateProgress(); saveState();
+  }
+
+  loadState();
+  updateProgress();
+</script>
+</body>
+</html>
